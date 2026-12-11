@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Đo thị lực">
+<meta name="theme-color" content="#0b7a75">
+<title>BẢNG ĐO THỊ LỰC ONLINE_ĐỖ ĐÌNH NAM</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--tx:#1d2733;--mu:#5b6b7b;--pr:#0b7a75;--bd:#d6dde4;--ok:#1f9d55;--no:#d64545}
+@media (prefers-color-scheme:dark){:root{--bg:#141a20;--card:#1e262e;--tx:#e8edf2;--mu:#98a6b4;--pr:#35b5ae;--bd:#35424f}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);line-height:1.5}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.05rem;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+label{display:block;font-size:.85rem;color:var(--mu);margin-bottom:3px}
+input,select{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font:inherit}
+button{padding:8px 14px;border:1px solid var(--pr);background:var(--pr);color:#fff;border-radius:8px;font:inherit;cursor:pointer}
+button.sec{background:transparent;color:var(--pr)}
+button:hover{opacity:.9}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.mu{color:var(--mu);font-size:.85rem}
+#calbox{aspect-ratio:85.6/53.98;box-sizing:border-box;border:2px solid var(--pr);border-radius:8px;background:rgba(11,122,117,.12);margin:10px 0;display:flex;align-items:center;justify-content:center;color:var(--pr);font-size:.85rem}
+/* bảng đo luôn nền trắng chữ đen */
+#chart{background:#fff;color:#000;border:1px solid var(--bd);border-radius:8px;padding:12px 8px;overflow-x:auto}
+.line{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #e3e3e3;min-width:max-content}
+.lab{width:84px;flex:none;font-size:12px;color:#555}
+.lab.hide{visibility:hidden}
+.opts{display:flex;gap:var(--gap,20px);flex:1;justify-content:center}
+.o{position:relative;cursor:pointer;line-height:0;padding:2px;border-radius:3px;outline:2px solid transparent}
+.o.ok{outline-color:var(--ok);background:#e6f6ec}
+.pager{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin:10px 0}.pg{padding:4px 10px;background:var(--card);color:var(--pr);border:1px solid var(--bd);border-radius:4px;min-width:34px}.pg.act{background:var(--pr);color:#fff;border-color:var(--pr)}.pg:disabled{opacity:.4;cursor:default}#psize{width:auto;padding:4px 8px;margin-left:8px}
+.tw{overflow:auto;border:1px solid var(--bd);border-radius:8px}.tw table{border:0}.tw th{position:sticky;top:0}.del{padding:3px 9px;font-size:.8rem}
+#dist,#unit{background:#fff3b0;color:#1d2733;border:2px solid #e0a800;font-weight:700}
+#dist:focus,#unit:focus{outline:2px solid #e0a800}
+.o::after{content:'';position:absolute;inset:-3px}
+#lens{position:fixed;z-index:70;width:150px;height:150px;border-radius:50%;background:#fff;border:4px solid var(--pr);box-shadow:0 6px 24px rgba(0,0,0,.35);display:none;pointer-events:none;align-items:center;justify-content:center}#lens svg{display:block}
+.rd{width:104px;flex:none;padding:4px 6px;text-align:center;letter-spacing:3px;text-transform:uppercase;background:#fff;color:#000;border:1px solid #bbb;border-radius:6px;font-size:14px}
+.cnt{width:38px;flex:none;font-size:12px;color:#777;text-align:center}.cnt.p{color:#1f9d55;font-weight:700}
+.go{flex:none;font-size:11px;padding:3px 7px;background:#fff;color:#0b7a75}
+.fs{position:fixed;inset:0;z-index:50;overflow:auto;background:#fff!important}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.res div{background:var(--bg);border-radius:8px;padding:10px}.res b{display:block;font-size:1.3rem}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{border:1px solid var(--bd);padding:7px;text-align:center}th{background:var(--bg)}
+.warn{color:var(--no);font-size:.85rem}
+@media print{.noprint{display:none!important}}
+@media (max-width:720px){
+ .wrap{padding:10px}h1{font-size:1.15rem}.card{padding:12px}
+ button,select,input{font-size:16px}
+ button{min-height:44px}.del{min-height:36px}
+ input[type=checkbox]{width:22px!important;height:22px}
+ .grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+ .line{flex-wrap:wrap;min-width:0;gap:6px 8px;padding:10px 0}
+ .lab{width:100%}.lab.hide{display:none}
+ .opts{order:1;flex:1 1 100%;justify-content:center}
+ .rd{order:2;flex:1 1 0;min-width:90px;width:auto;height:44px;font-size:17px;letter-spacing:2px;padding:4px}
+ .cnt{order:3;width:40px;font-size:14px}
+ .go{order:4;min-height:44px;font-size:13px;padding:6px 10px;white-space:nowrap}
+ .pg{min-width:42px;min-height:42px}
+ #chart{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>BẢNG ĐO THỊ LỰC ONLINE_ĐỖ ĐÌNH NAM</h1>
+<p class="mu">Công cụ sàng lọc, tham khảo. Không thay thế khám mắt tại cơ sở y tế.</p>
+
+<div class="card noprint">
+<h2>1. Thông tin &amp; thiết lập</h2>
+<div class="grid">
+<div><label>Họ tên người đo</label><input id="name" value="ĐỖ ĐÌNH NAM" placeholder="Nguyễn Văn A" autocapitalize="characters" autocomplete="off"></div>
+<div><label for="datetxt">Ngày đo (ngày/tháng/năm)</label>
+<div style="position:relative"><input id="datetxt" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off" style="padding-right:46px"><button type="button" id="datebtn" class="sec" title="Chọn ngày từ lịch" aria-label="Chọn ngày từ lịch" style="position:absolute;right:3px;top:3px;bottom:3px;padding:0 9px">📅</button><input id="date" type="date" tabindex="-1" aria-hidden="true" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;left:0;bottom:0;padding:0;border:0"></div><div id="datewarn" class="warn"></div></div>
+<div><label style="color:#b07d00;font-weight:600">Khoảng cách từ mắt đến màn hình</label>
+<div style="display:flex;gap:6px"><input id="dist" type="number" min="20" max="600" value="40" step="10" inputmode="decimal"><select id="unit" style="width:80px"><option value="cm">cm</option><option value="m">m</option></select></div></div>
+<div><label>Mắt đang đo</label><select id="eye"><option value="R">Mắt phải (che mắt trái)</option><option value="L">Mắt trái (che mắt phải)</option><option value="B">Hai mắt</option></select></div>
+<div><label>Kính</label><select id="glass"><option>Có kính</option><option>Không kính</option></select></div>
+</div>
+<div class="row"><label style="margin:0"><input type="checkbox" id="showlab" style="width:auto"> Hiện nhãn dòng (cho người đo)</label>
+<label style="margin:0;color:var(--tx)"><input type="checkbox" id="lensOn" checked style="width:auto"> Kính lúp: rê chuột (máy tính) / chạm giữ vào chữ (điện thoại) để phóng to</label></div>
+
+<h2 style="margin-top:18px">2. Hiệu chuẩn màn hình</h2>
+<div class="row" style="margin:0 0 6px">
+<label style="margin:0;color:var(--tx)"><input type="checkbox" id="recal" style="width:auto"> Hiện khung hiệu chuẩn (kiểm tra / chỉnh lại)</label>
+<button id="savecal">Lưu kích thước hiệu chuẩn</button>
+<select id="calmode" style="width:auto;max-width:100%" aria-label="Cạnh thẻ dùng để hiệu chuẩn"><option value="short">Cạnh ngắn thẻ (53,98 mm) – điện thoại</option><option value="long">Cạnh dài thẻ (85,6 mm) – máy tính</option></select>
+<button class="sec" id="delcal">Xóa kích thước đã lưu</button>
+</div>
+<div id="calstatus" class="mu"></div>
+<div id="calwrap">
+<p class="mu" style="margin:0">Đặt thẻ ngân hàng/CCCD lên khung bên dưới, kéo thanh trượt đến khi cạnh thẻ vừa khít cạnh khung, rồi bấm “Lưu kích thước hiệu chuẩn”. Điện thoại hẹp hơn thẻ nên dùng cạnh ngắn của thẻ.</p>
+<div id="calbox">Đặt thẻ vào khung này: cạnh thẻ khớp cạnh khung</div>
+<input type="range" id="cal" min="150" max="900" value="330">
+</div>
+<div class="mu" id="calinfo"></div>
+</div>
+
+<div class="card">
+<div class="row noprint" style="margin:0 0 10px">
+<h2 style="margin:0">3. Bảng đo</h2>
+<span style="flex:1"></span>
+<button class="sec" id="shuffle">Đổi bảng ngẫu nhiên</button>
+<button class="sec" id="reset">Xóa chấm điểm</button>
+<button class="sec" id="full">Toàn màn hình</button>
+</div>
+<div class="mu noprint">Người được đo đọc to từng chữ cái từ dòng to đến dòng nhỏ. Cách 1: gõ đủ 6 chữ đọc được vào ô cuối dòng, theo thứ tự từ trái sang phải; nhập đủ 6 ký tự hệ thống mới chấm và hiện kết quả. Cách 2: bấm trực tiếp vào chữ đọc đúng (viền xanh). Mỗi dòng phải đúng từ 4/6 chữ trở lên mới được tính là đúng cả dòng đó; kết quả là dòng nhỏ nhất đạt. Bấm “Đúng đến đây” để tính đúng hết các dòng từ trên xuống dòng đó.</div>
+<div id="warn" class="warn"></div>
+<div id="chart"></div>
+</div>
+
+<div class="card">
+<h2>4. Kết quả lần đo này</h2>
+<div class="res">
+<div><span class="mu">Số chữ đọc đúng</span><b id="rn">0</b></div>
+<div><span class="mu">LogMAR</span><b id="rl">--</b></div>
+<div><span class="mu">Thị lực thập phân</span><b id="rd">--</b></div>
+<div><span class="mu">Thị lực (x/10)</span><b id="rx">--</b></div>
+<div><span class="mu">Snellen (6 m)</span><b id="rs">--</b></div>
+<div><span class="mu">Dòng đọc được</span><b id="rline">--</b></div>
+</div>
+<div class="row noprint">
+<button id="saveR">Lưu cho mắt phải</button>
+<button id="saveL">Lưu cho mắt trái</button>
+<button id="saveB" class="sec">Lưu cho hai mắt</button>
+</div>
+</div>
+
+<div class="card">
+<h2>5. Báo cáo</h2>
+<div id="report"></div>
+<div class="mu noprint">Kết quả được giữ trong trình duyệt này, mở lại vẫn còn. Lưu được tối đa 2000 lần đo; khi vượt quá, trang tự xuất file Excel rồi bắt đầu danh sách mới. Nên bấm “Sao lưu (.json)” định kỳ; dùng “Khôi phục” để nạp lại ở trình duyệt hoặc máy khác.</div>
+<div class="row noprint">
+<button id="dl">Tải báo cáo (.html)</button>
+<button id="xl">Xuất Excel (.xlsx)</button>
+<button class="sec" onclick="window.print()">In</button>
+<button class="sec" id="bk">Sao lưu (.json)</button>
+<button class="sec" id="rs">Khôi phục từ file sao lưu</button>
+<input type="file" id="rfile" accept=".json,application/json" hidden>
+<button class="sec" id="clr">Xóa tất cả kết quả</button>
+</div>
+</div>
+</div>
+
+<script>
+const NL=6,PASS=4; // mỗi dòng 6 chữ; đúng từ 4/6 chữ mới tính là đúng dòng
+const LINES=[1,2,3,4,5,6,7,8,9,10,11].map(x=>-Math.log10(x/10)); // thang bệnh viện: 1/10 → 10/10, dòng 1/10 → 10/10 cách nhau 1/10, thêm dòng nhỏ nhất 11/10
+const $=id=>document.getElementById(id);
+let dirs=[],ok=[],typed=[],saved=[];const MAXREC=2000;let page=1,pageSize=10;
+let pxmm=323/85.6;
+
+const dec=L=>Math.pow(10,-L);
+const fmt=(v,n=2)=>(+v.toFixed(n)).toString().replace('.',',');
+function dist_m(){let v=parseFloat($('dist').value)||300;return $('unit').value==='m'?v:v/100;}
+function sizePx(L){ // chiều cao optotype (px)
+  const ang=5*Math.pow(10,L)/60*Math.PI/180;
+  return 2*dist_m()*1000*Math.tan(ang/2)*pxmm;
+}
+function shuffle(){
+  const SET='CDHKNORSVZ'.split('');
+  dirs=LINES.map(()=>{const p=SET.slice().sort(()=>Math.random()-.5);return p.slice(0,NL);});
+  ok=LINES.map(()=>Array(NL).fill(false));typed=LINES.map(()=>'');
+  render();
+}
+const FILL='fill="#000"',STK='fill="none" stroke="#000" stroke-width="1"';
+const SLOAN={
+ C:`<path ${STK} d="M4.43 1.98A2 2 0 1 0 4.43 3.02"/>`,
+ D:`<path ${FILL} fill-rule="evenodd" d="M0 0H2.5A2.5 2.5 0 0 1 5 2.5A2.5 2.5 0 0 1 2.5 5H0ZM1 1V4H2.5A1.5 1.5 0 0 0 4 2.5A1.5 1.5 0 0 0 2.5 1Z"/>`,
+ H:`<path ${FILL} d="M0 0H1V2H4V0H5V5H4V3H1V5H0Z"/>`,
+ K:`<path ${FILL} d="M0 0H1V2L3.6 0H5L2.4 2.5L5 5H3.6L1 3V5H0Z"/>`,
+ N:`<path ${FILL} d="M0 0H1.1L4 3.3V0H5V5H3.9L1 1.7V5H0Z"/>`,
+ O:`<circle cx="2.5" cy="2.5" r="2" ${STK}/>`,
+ R:`<path ${STK} d="M0.5 0V5M0 .5H3.5A1 1 0 0 1 3.5 2.5H0.5"/><path ${FILL} d="M2.1 3H3.5L5 5H3.6Z"/>`,
+ S:`<path ${STK} d="M4.3 1.3C4.1 0.7 3.4 0.5 2.5 0.5C1.5 0.5 0.7 0.9 0.7 1.6C0.7 2.3 1.5 2.4 2.5 2.5C3.5 2.6 4.3 2.7 4.3 3.4C4.3 4.1 3.5 4.5 2.5 4.5C1.6 4.5 0.9 4.3 0.7 3.7"/>`,
+ V:`<path ${FILL} d="M0 0H1.1L2.5 3.8L3.9 0H5L3.1 5H1.9Z"/>`,
+ Z:`<path ${FILL} d="M0 0H5V1L1.6 4H5V5H0V4L3.4 1H0Z"/>`
+};
+function E(h,ch){ // chữ Sloan trên lưới 5x5: cao h, nét dày h/5
+  h=Math.max(h,2);
+  return `<svg width="${h}" height="${h}" viewBox="0 0 5 5">${SLOAN[ch]}</svg>`;
+}
+function render(){
+  const ch=$('chart');ch.innerHTML='';
+  const showlab=$('showlab').checked;
+  let maxW=0;
+  LINES.forEach((L,i)=>{
+    const h=sizePx(L),gap=Math.max(h*1,6);
+    const d=dec(L);
+    const ln=document.createElement('div');ln.className='line';
+    const lab=document.createElement('div');lab.className='lab'+(showlab?'':' hide');
+    lab.innerHTML=`<b>${fmt(d*10,0)}/10</b> <span style="color:#999">· ${fmt(L,2)}</span>`;
+    const op=document.createElement('div');op.className='opts';op.style.setProperty('--gap',gap+'px');
+    const sp=[];
+    dirs[i].forEach((dr,j)=>{
+      const s=document.createElement('span');s.className='o'+(ok[i][j]?' ok':'');
+      s.innerHTML=E(h,dr);s.dataset.ch=dr;
+      s.onclick=()=>{if(lp)return;ok[i][j]=!ok[i][j];typed[i]='';render();};
+      op.appendChild(s);sp.push(s);
+    });
+    const cnt=document.createElement('div');
+    const setCnt=()=>{const c=ok[i].filter(Boolean).length;cnt.textContent=(c||(typed[i]||'').length===NL)?c+'/'+NL:'';cnt.className='cnt noprint'+(c>=PASS?' p':'');};
+    setCnt();
+    const inp=document.createElement('input');inp.className='rd noprint';inp.placeholder='Nhập chữ đọc';inp.maxLength=NL;inp.setAttribute('autocapitalize','characters');inp.setAttribute('autocorrect','off');inp.setAttribute('autocomplete','off');inp.setAttribute('spellcheck','false');inp.setAttribute('enterkeyhint','done');inp.value=typed[i]||'';
+    inp.setAttribute('aria-label','Chữ đọc được dòng '+fmt(L,1));
+    inp.oninput=()=>{
+      inp.value=inp.value.toUpperCase().replace(/[^A-Z]/g,'');typed[i]=inp.value;
+      const full=inp.value.length===NL; // chỉ chấm khi đã nhập đủ 6 ký tự
+      for(let j=0;j<NL;j++){ok[i][j]=full&&inp.value[j]===dirs[i][j];sp[j].classList.toggle('ok',ok[i][j]);}
+      setCnt();score();
+    };
+    const go=document.createElement('button');go.className='go noprint';go.textContent='Đúng đến đây';
+    go.onclick=()=>{for(let a=0;a<LINES.length;a++){for(let b=0;b<NL;b++)ok[a][b]=a<=i;typed[a]='';}render();};
+    ln.append(lab,op,inp,cnt,go);ch.appendChild(ln);
+    maxW=Math.max(maxW,h*NL+gap*(NL-1));
+  });
+  const avail=Math.min(window.innerWidth-80,900);
+  $('warn').textContent=maxW>avail?'Dòng 1.0 rộng hơn màn hình ở khoảng cách này. Hãy giảm khoảng cách hoặc dùng màn hình lớn hơn (cuộn ngang để xem).':'';
+  score();
+  $('calinfo').textContent=`1 mm = ${pxmm.toFixed(2)} px · dòng 6/6 (LogMAR 0,0) cao ${(sizePx(0)/pxmm).toFixed(2)} mm ở ${fmt(dist_m(),2)} m`;
+}
+let cur=null;
+function score(){
+  // Tính theo dòng: dòng đọc đúng từ 4/6 chữ trở lên mới được tính là đúng cả dòng.
+  // Kết quả = dòng nhỏ nhất đạt; dòng chưa đạt 4/6 không được tính điểm.
+  let n=0,raw=0,line=null; // n = số chữ được tính: dòng đúng từ 4/6 tính theo thực tế, dưới 4/6 tính 0
+  ok.forEach((r,i)=>{const c=r.filter(Boolean).length;raw+=c;if(c>=PASS){n+=c;line=i;}});
+  if(raw===0){cur=null;['rl','rd','rx','rs','rline'].forEach(k=>$(k).textContent='--');$('rn').textContent=0;return;}
+  let L,d,x,sn,txt;
+  if(line===null){L=1.1;d=dec(L);x='<1/10';sn='<6/60';txt='Chưa đạt dòng nào (dưới 1/10)';}
+  else{L=LINES[line];d=dec(L);x=fmt(d*10,1)+'/10';sn='6/'+fmt(6/d,1);txt=x+' (LogMAR '+fmt(L,2)+')';}
+  cur={n,L,d,lineIdx:line,line:txt,sn,x};
+  $('rn').textContent=n;$('rl').textContent=line===null?'> 1,0':fmt(L,2);$('rd').textContent=line===null?'< 0,1':fmt(d,2);
+  $('rx').textContent=x;$('rs').textContent=sn;$('rline').textContent=txt;
+}
+
+function save(e){
+  if(!cur){alert('Chưa có chữ nào được chấm đúng.');return;}
+  if(saved.length>=MAXREC){exportXlsx();saved=[];alert('Đã đủ '+MAXREC+' kết quả. Mình đã xuất file Excel cho toàn bộ '+MAXREC+' kết quả và bắt đầu danh sách mới.');}
+  const now=new Date(),z2=n=>String(n).padStart(2,'0');
+  if(!dateEdited){$('date').max=today();$('date').value=today();}
+  clampDate();
+  saved.push({time:z2(now.getHours())+':'+z2(now.getMinutes()),eye:e,name:$('name').value,...cur,dist:fmt(dist_m(),2)+' m',glass:$('glass').value,date:$('date').value});
+  page=1;persist();report();
+}
+const EN={R:'Mắt phải (OD)',L:'Mắt trái (OS)',B:'Hai mắt (OU)'};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fd=v=>v?v.split('-').reverse().join('/'):'';
+const WARN_DROP=1.5; // cảnh báo nếu thấp hơn TB 3 ngày đo gần nhất quá 1,5/10
+function warnFor(i){
+  const r=saved[i];if(!r||!r.date)return {t:'—',w:false};
+  const by={};
+  saved.forEach(o=>{if(o!==r&&o.name===r.name&&o.eye===r.eye&&o.date&&o.date<r.date)(by[o.date]=by[o.date]||[]).push(o.d*10);});
+  const days=Object.keys(by).sort().reverse().slice(0,3);
+  if(!days.length)return {t:'Chưa có dữ liệu ngày trước để so sánh',w:false};
+  const avg=days.map(k=>by[k].reduce((a,b)=>a+b,0)/by[k].length).reduce((a,b)=>a+b,0)/days.length;
+  const cur=r.d*10,diff=avg-cur;
+  if(diff>WARN_DROP)return {t:'⚠ Thấp hơn TB '+days.length+' ngày gần nhất ('+fmt(avg,1)+'/10) là '+fmt(diff,1)+'/10',w:true};
+  return {t:'Ổn định (TB '+days.length+' ngày: '+fmt(avg,1)+'/10)',w:false};
+}
+function pagerHTML(){
+  const total=saved.length,pages=Math.max(1,Math.ceil(total/pageSize));
+  const b=(p,t,dis,act)=>`<button class="pg${act?' act':''}" data-p="${p}"${dis?' disabled':''}>${t}</button>`;
+  const st=Math.max(1,Math.min(page-2,pages-4)),en=Math.min(pages,st+4);
+  let nums='';for(let i=st;i<=en;i++)nums+=b(i,i,false,i===page);
+  if(en<pages)nums+='<span class="mu">…</span>';
+  const from=total?(page-1)*pageSize+1:0,to=Math.min(total,page*pageSize);
+  return `<div class="pager noprint">${b(1,'«',page===1)}${b(page-1,'‹',page===1)}${nums}${b(page+1,'›',page===pages)}${b(pages,'»',page===pages)}<select id="psize" aria-label="Số dòng mỗi trang">${[10,20,50,100].map(n=>`<option${n===pageSize?' selected':''}>${n}</option>`).join('')}</select><span class="mu">dòng / trang</span><span class="mu" style="margin-left:auto">${from} - ${to} / ${total}</span></div>`;
+}
+function reportHTML(screen){
+  let order=saved.map((v,i)=>[v,i]);
+  if(screen){order.reverse();const pages=Math.max(1,Math.ceil(order.length/pageSize));page=Math.min(Math.max(1,page),pages);order=order.slice((page-1)*pageSize,page*pageSize);}
+  let rows=order.map(([v,i])=>`<tr><td>${i+1}</td><td>${esc(v.name||'—')}</td><td>${EN[v.eye]}</td><td>${fd(v.date)}</td><td>${v.time||'—'}</td><td>${v.dist}</td><td>${v.glass}</td><td>${v.x}</td><td>${v.sn}</td><td style="text-align:left${warnFor(i).w?';color:#d64545;font-weight:700':''}">${esc(warnFor(i).t)}</td>${screen?`<td class="noprint"><button class="sec del" data-i="${i}">Xóa</button></td>`:''}</tr>`).join('');
+  if(!rows)rows=`<tr><td colspan="${screen?11:10}">Chưa có kết quả được lưu.</td></tr>`;
+  return `<p><b>Số lần đã lưu:</b> ${saved.length}/${MAXREC}${screen?' (mới nhất ở trên cùng)':''}</p>
+<div class="${screen?'tw':''}"><table><thead><tr><th>STT</th><th>Họ tên</th><th>Mắt</th><th>Ngày đo</th><th>Giờ đo</th><th>Khoảng cách</th><th>Kính</th><th>x/10</th><th>Snellen</th><th>Ghi chú</th>${screen?'<th class="noprint"></th>':''}</tr></thead><tbody>${rows}</tbody></table></div>${screen?pagerHTML():''}
+<p class="mu">Kết quả tham khảo từ công cụ online, không thay thế khám mắt chuyên khoa.</p>`;
+}
+function report(){$('report').innerHTML=reportHTML(true);showDate();}
+$('report').addEventListener('change',e=>{if(e.target.id==='psize'){pageSize=+e.target.value;page=1;report();}});
+$('report').addEventListener('click',e=>{const g=e.target.closest('.pg');if(g&&!g.disabled){page=+g.dataset.p;report();return;}const t=e.target.closest('.del');if(!t)return;if(confirm('Xóa kết quả này?')){saved.splice(+t.dataset.i,1);persist();report();}});
+function download(){
+  const css='body{font-family:system-ui,sans-serif;max-width:1100px;margin:30px auto;padding:0 16px;color:#1d2733}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:8px;text-align:center}th{background:#f0f3f5}.mu{color:#667;font-size:.85rem}';
+  const html=`<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Kết quả đo thị lực</title><style>${css}</style></head><body><h2>Kết quả đo thị lực</h2>${reportHTML()}</body></html>`;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  a.download='ket-qua-thi-luc-'+($('date').value||'')+'.html';a.click();
+}
+function calMM(){return $('calmode').value==='long'?85.6:53.98;}
+function calTxt(){return String(calMM()).replace('.',',');}
+function calibrate(){
+  const px=+$('cal').value,bx=$('calbox'),sh=$('calmode').value!=='long';
+  bx.style.width=px+'px';bx.style.aspectRatio=sh?'53.98/85.6':'85.6/53.98';pxmm=px/calMM();render();
+}
+function today(){const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());}
+function clampDate(){
+  const t=today(),v=$('date').value;
+  if(!v){$('date').value=t;return false;}
+  if(v>t){$('date').value=t;$('datewarn').textContent='Không được chọn ngày trong tương lai. Đã đặt về hôm nay.';return true;}
+  $('datewarn').textContent='';return false;
+}
+let dateEdited=false;
+$('date').max=today();$('date').value=today();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!dateEdited){$('date').max=today();$('date').value=today();report();}});
+$('cal').oninput=calibrate;
+['dist','unit','showlab'].forEach(i=>$(i).addEventListener('input',render));
+$('shuffle').onclick=shuffle;
+$('reset').onclick=()=>{ok=LINES.map(()=>Array(NL).fill(false));typed=LINES.map(()=>'');render();};
+$('saveR').onclick=()=>save('R');$('saveL').onclick=()=>save('L');$('saveB').onclick=()=>save('B');
+function updEyeBtn(){const e=$('eye').value;
+  [['R','saveR'],['L','saveL'],['B','saveB']].forEach(([k,id])=>$(id).classList.toggle('sec',k!==e));}
+$('eye').onchange=updEyeBtn;updEyeBtn();
+$('dl').onclick=download;
+function crc32(b){let c,t=crc32.t;if(!t){t=crc32.t=[];for(let n=0;n<256;n++){c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}}
+  c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zip(files){ // lưu không nén
+  const te=new TextEncoder(),parts=[],cen=[];let off=0;
+  const u16=v=>[v&255,v>>8&255],u32=v=>[v&255,v>>8&255,v>>16&255,v>>>24&255];
+  files.forEach(([name,txt])=>{
+    const n=te.encode(name),d=te.encode(txt),c=crc32(d);
+    const lh=new Uint8Array([0x50,0x4b,3,4,20,0,0,8,0,0,0,0,0x21,0,...u32(c),...u32(d.length),...u32(d.length),...u16(n.length),0,0]);
+    parts.push(lh,n,d);
+    cen.push(new Uint8Array([0x50,0x4b,1,2,20,0,20,0,0,8,0,0,0,0,0x21,0,...u32(c),...u32(d.length),...u32(d.length),...u16(n.length),0,0,0,0,0,0,0,0,0,0,0,0,...u32(off)]),n);
+    off+=lh.length+n.length+d.length;
+  });
+  const cs=cen.reduce((a,x)=>a+x.length,0);
+  const end=new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(cs),...u32(off),0,0]);
+  return new Blob([...parts,...cen,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function exportXlsx(){
+  const d=($('date').value||'').split('-').reverse().join('/');
+  const rows=[['KẾT QUẢ ĐO THỊ LỰC'],['Tổng số lần đo',saved.length],[],
+   ['STT','Họ tên','Mắt','Ngày đo','Giờ đo','Khoảng cách (m)','Kính','x/10','Snellen (6 m)','Ghi chú']];
+  saved.forEach((v,i)=>rows.push([i+1,v.name||'',EN[v.eye],fd(v.date),v.time||'',+v.dist.replace(' m','').replace(',','.'),v.glass,v.x,v.sn,warnFor(i).t]));
+  rows.push([],['Kết quả tham khảo từ công cụ online, không thay thế khám mắt chuyên khoa.']);
+  const col=i=>String.fromCharCode(65+i),x=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const sh=rows.map((r,i)=>`<row r="${i+1}">`+r.map((c,j)=>typeof c==='number'?`<c r="${col(j)}${i+1}"><v>${c}</v></c>`:`<c r="${col(j)}${i+1}" t="inlineStr"><is><t>${x(c)}</t></is></c>`).join('')+'</row>').join('');
+  const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',NS='http://schemas.openxmlformats.org/';
+  const blob=zip([
+   ['[Content_Types].xml',H+`<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`],
+   ['_rels/.rels',H+`<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${NS}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+   ['xl/workbook.xml',H+`<workbook xmlns="${NS}spreadsheetml/2006/main" xmlns:r="${NS}officeDocument/2006/relationships"><sheets><sheet name="Thi luc" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+   ['xl/_rels/workbook.xml.rels',H+`<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${NS}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`],
+   ['xl/worksheets/sheet1.xml',H+`<worksheet xmlns="${NS}spreadsheetml/2006/main"><cols><col min="1" max="11" width="18" customWidth="1"/></cols><sheetData>${sh}</sheetData></worksheet>`]
+  ]);
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='ket-qua-thi-luc-'+($('date').value||'')+'.xlsx';a.click();
+}
+$('xl').onclick=()=>{if(!saved.length){alert('Chưa có kết quả nào được lưu để xuất Excel.');return;}exportXlsx();};
+
+$('clr').onclick=()=>{if(saved.length&&!confirm('Xóa toàn bộ '+saved.length+' kết quả đã lưu? Nên xuất Excel trước.'))return;saved=[];persist();report();};
+$('full').onclick=()=>{const c=$('chart');c.classList.toggle('fs');$('full').textContent=c.classList.contains('fs')?'Thoát toàn màn hình':'Toàn màn hình';};
+$('date').oninput=()=>{dateEdited=true;if(/^\d{4}-\d{2}-\d{2}$/.test($('date').value))clampDate();persist();report();};function parseDMY(t){const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(t);if(!m)return null;const d=+m[1],mo=+m[2],y=+m[3],dt=new Date(y,mo-1,d);
+  if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return null;return m[3]+'-'+m[2]+'-'+m[1];}
+function showDate(){const t=$('datetxt');if(document.activeElement!==t)t.value=fd($('date').value);}
+$('datetxt').addEventListener('input',()=>{
+  const t=$('datetxt');let v=t.value.replace(/\D/g,'').slice(0,8);
+  if(v.length>4)v=v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4);else if(v.length>2)v=v.slice(0,2)+'/'+v.slice(2);
+  t.value=v;
+  if(v.length===10){
+    const iso=parseDMY(v);
+    if(!iso){$('datewarn').textContent='Ngày không hợp lệ.';return;}
+    $('date').value=iso;dateEdited=true;
+    if(clampDate())t.value=fd($('date').value);
+    persist();report();
+  }else $('datewarn').textContent='';
+});
+$('datetxt').addEventListener('blur',()=>{$('datetxt').value=fd($('date').value);});
+$('datebtn').onclick=()=>{try{$('date').showPicker();}catch(e){$('date').focus();}};
+$('date').onchange=()=>{const v=$('date').value;if(!v||v>today())clampDate();persist();report();};$('name').oninput=()=>{persist();report();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('chart').classList.contains('fs'))$('full').click();});
+
+// ---- kính lúp: rê chuột vào chữ để phóng to ----
+const lens=document.createElement('div');lens.id='lens';lens.className='noprint';document.body.appendChild(lens);
+let lensCh='';
+$('chart').addEventListener('mousemove',e=>{
+  if(window.matchMedia('(hover: none)').matches)return; // điện thoại: dùng chạm giữ
+  const o=e.target.closest('.o');
+  if(!o||!$('lensOn').checked){lens.style.display='none';return;}
+  if(lensCh!==o.dataset.ch){lensCh=o.dataset.ch;lens.innerHTML=E(104,lensCh);}
+  lens.style.display='flex';
+  const W=150;let x=e.clientX+22,y=e.clientY+22;
+  if(x+W>innerWidth)x=e.clientX-W-22;if(y+W>innerHeight)y=e.clientY-W-22;
+  lens.style.left=Math.max(0,x)+'px';lens.style.top=Math.max(0,y)+'px';
+});
+$('chart').addEventListener('mouseleave',()=>{lens.style.display='none';});
+// chạm giữ ~0,35 giây vào chữ để phóng to; kéo ngón tay qua các chữ để xem chữ khác; nhả tay thì tắt
+let lp=false,lpT=null,tx=0,ty=0;
+function touchLens(o,x,y){
+  if(lensCh!==o.dataset.ch){lensCh=o.dataset.ch;lens.innerHTML=E(104,lensCh);}
+  lens.style.display='flex';
+  const W=150;let lx=x-W/2,ly=y-W-36;if(ly<4)ly=y+40;
+  lens.style.left=Math.min(Math.max(4,lx),innerWidth-W-4)+'px';lens.style.top=ly+'px';
+}
+$('chart').addEventListener('touchstart',e=>{
+  const o=e.target.closest('.o');if(!o||!$('lensOn').checked)return;
+  const t=e.touches[0];tx=t.clientX;ty=t.clientY;clearTimeout(lpT);
+  lpT=setTimeout(()=>{lp=true;touchLens(o,tx,ty);},350);
+},{passive:true});
+$('chart').addEventListener('touchmove',e=>{
+  const t=e.touches[0];
+  if(!lp){if(Math.hypot(t.clientX-tx,t.clientY-ty)>10)clearTimeout(lpT);return;}
+  e.preventDefault();
+  const el=document.elementFromPoint(t.clientX,t.clientY),o=el&&el.closest&&el.closest('.o');
+  if(o)touchLens(o,t.clientX,t.clientY);
+},{passive:false});
+const endTouch=()=>{clearTimeout(lpT);lens.style.display='none';if(lp)setTimeout(()=>{lp=false;},450);};
+$('chart').addEventListener('touchend',endTouch);$('chart').addEventListener('touchcancel',endTouch);
+$('chart').addEventListener('contextmenu',e=>e.preventDefault());
+$('lensOn').onchange=()=>{if(!$('lensOn').checked)lens.style.display='none';};
+// ---- lưu / nạp kích thước hiệu chuẩn ----
+const CALKEY='viAcuityCal';
+function calStatus(t,bad){const e=$('calstatus');e.textContent=t;e.style.color=bad?'var(--no)':'';}
+function showCal(v){$('calwrap').style.display=v?'':'none';$('recal').checked=v;}
+function loadCal(){
+  let d=null;try{d=JSON.parse(localStorage.getItem(CALKEY)||'null');}catch(e){}
+  if(d&&d.px>=150&&d.px<=900){
+    if(d.mode)$('calmode').value=d.mode;$('cal').value=d.px;showCal(false);
+    const same=Math.abs((d.dpr||1)-window.devicePixelRatio)<0.01;
+    calStatus(same?`Đã dùng kích thước đã lưu (${d.px} px = ${calTxt()} mm). Tick ô bên trên để kiểm tra lại.`:'Độ phóng trình duyệt/màn hình đã khác lúc lưu. Hãy tick để kiểm tra và lưu lại.',!same);
+  }else{showCal(true);calStatus('Chưa lưu kích thước. Hãy hiệu chuẩn rồi bấm “Lưu kích thước”.');}
+}
+$('recal').onchange=()=>showCal($('recal').checked);
+$('calmode').onchange=()=>{calibrate();};
+$('savecal').onclick=()=>{
+  try{localStorage.setItem(CALKEY,JSON.stringify({px:+$('cal').value,mode:$('calmode').value,dpr:window.devicePixelRatio}));
+    showCal(false);calStatus(`Đã lưu kích thước (${$('cal').value} px = ${calTxt()} mm). Lần sau mở lại không cần đo lại.`);}
+  catch(e){calStatus('Trình duyệt không cho phép lưu. Bạn cần đo lại mỗi lần mở.',true);}
+};
+$('delcal').onclick=()=>{try{localStorage.removeItem(CALKEY);}catch(e){}showCal(true);calStatus('Đã xóa kích thước đã lưu.');};
+loadCal();
+
+// ---- sao lưu / khôi phục (chuyển dữ liệu giữa trình duyệt, máy khác) ----
+function cleanRec(r){
+  if(!r||!['R','L','B'].includes(r.eye)||typeof r.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(r.date))return null;
+  const L=+r.L,d=+r.d,n=+r.n;if(![L,d,n].every(isFinite))return null;
+  const t=(v,m=100)=>String(v==null?'':v).slice(0,m);
+  return {eye:r.eye,name:t(r.name),time:t(r.time,5),date:r.date,dist:t(r.dist,20),glass:t(r.glass,20),n,L,d,x:t(r.x,20),sn:t(r.sn,20),line:t(r.line,60),lineIdx:(r.lineIdx===null||r.lineIdx===undefined)?null:+r.lineIdx};
+}
+$('bk').onclick=()=>{
+  if(!saved.length){alert('Chưa có kết quả nào để sao lưu.');return;}
+  const now=new Date(),z=n=>String(n).padStart(2,'0');
+  const data={app:'bang-do-thi-luc',version:1,exported:now.toISOString(),name:$('name').value,records:saved};
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  a.download='sao-luu-thi-luc-'+today()+'-'+z(now.getHours())+z(now.getMinutes())+'.json';a.click();
+};
+$('rs').onclick=()=>$('rfile').click();
+$('rfile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const data=JSON.parse(await f.text());
+    const list=Array.isArray(data)?data:data.records;
+    if(!Array.isArray(list))throw new Error('format');
+    const recs=list.map(cleanRec).filter(Boolean);
+    if(!recs.length){alert('File không có kết quả hợp lệ để khôi phục.');return;}
+    const seen=new Set(saved.map(r=>JSON.stringify(cleanRec(r))));
+    let added=0;
+    recs.forEach(r=>{const k=JSON.stringify(r);if(!seen.has(k)){seen.add(k);saved.push(r);added++;}});
+    saved.sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+    let cut=0;if(saved.length>MAXREC){cut=saved.length-MAXREC;saved=saved.slice(cut);}
+    page=1;persist();report();
+    alert('Đã khôi phục '+added+' kết quả mới, bỏ qua '+(recs.length-added)+' kết quả đã có.'+(cut?' Vượt giới hạn '+MAXREC+' nên bỏ '+cut+' kết quả cũ nhất.':''));
+  }catch(err){alert('Không đọc được file. Hãy chọn đúng file .json đã tạo bằng nút “Sao lưu”.');}
+};
+// ---- lưu / nạp kết quả đã lưu (giữ lại khi mở lại) ----
+const SAVEKEY='viAcuityResults';
+function persist(){try{localStorage.setItem(SAVEKEY,JSON.stringify({saved,name:$('name').value,date:$('date').value}));}catch(e){}}
+(function(){try{const d=JSON.parse(localStorage.getItem(SAVEKEY)||'null');
+  if(d){saved=Array.isArray(d.saved)?d.saved:Object.entries(d.saved||{}).filter(x=>x[1]).map(([k,v])=>({...v,eye:k,name:d.name||'ĐỖ ĐÌNH NAM',date:v.date||d.date}));$('name').value=d.name||'ĐỖ ĐÌNH NAM';}}catch(e){}})();
+shuffle();calibrate();report();
+</script>
+</body>
+</html>
